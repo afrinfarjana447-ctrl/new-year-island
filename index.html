@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our New Year Island ✨</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;color:white;background:#07172e}
+#scene{height:100vh;min-height:620px;position:relative;overflow:hidden;background:linear-gradient(#091936 0%,#283e70 48%,#f19c9c 72%,#f8c9a1 100%)}
+.stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:55px 55px;opacity:.45}
+.moon{position:absolute;right:12%;top:8%;width:75px;height:75px;border-radius:50%;background:#fff4cf;box-shadow:0 0 40px #fff3c2}
+.sea{position:absolute;bottom:0;height:35%;width:100%;background:linear-gradient(#2d7894,#123b65)}
+.island{position:absolute;bottom:20%;left:50%;transform:translateX(-50%);width:min(900px,110%);height:32%;background:linear-gradient(#397a56,#21523f);border-radius:50% 50% 15% 15%}
+.path{position:absolute;bottom:20%;left:50%;transform:translateX(-50%);width:35%;height:27%;background:#d9b58b;border-radius:50% 50% 0 0}
+.palm{position:absolute;bottom:34%;font-size:clamp(40px,8vw,80px)}
+.wheel{position:absolute;bottom:37%;left:50%;transform:translateX(-50%);width:130px;height:130px;border:6px solid #ffd6e8;border-radius:50%;box-shadow:0 0 18px #ffb9e0;background:linear-gradient(30deg,transparent 48%,#ffd6e8 49%,#ffd6e8 51%,transparent 52%),linear-gradient(120deg,transparent 48%,#ffd6e8 49%,#ffd6e8 51%,transparent 52%)}
+.avatar{position:absolute;bottom:22%;font-size:42px;transition:left .2s;filter:drop-shadow(2px 3px 3px #222);white-space:nowrap}
+.name{font-size:11px;display:block;text-align:center}
+.panel{position:relative;z-index:5;text-align:center;padding:18px 12px 0}
+h1{font-family:Georgia,serif;font-size:clamp(28px,6vw,46px);margin:6px;color:#ffe6f3;text-shadow:0 2px 14px #ff74b6}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button{border:1px solid #ffffff60;background:#ffffff20;color:white;padding:10px 14px;border-radius:24px;font-size:14px;cursor:pointer}
+#count{font-size:clamp(24px,5vw,36px);font-weight:700;color:#ffe4a9}
+#status{margin:8px;background:#07172e88;padding:7px 12px;border-radius:20px;display:inline-block}
+</style></head>
+<body><div id="scene"><div class="stars"></div><div class="moon"></div><div class="sea"></div><div class="island"></div><div class="path"></div>
+<div class="palm" style="left:12%">🌴</div><div class="palm" style="left:24%">🌴</div><div class="palm" style="right:17%">🌴</div><div class="palm" style="right:28%">🌴</div><div class="wheel"></div>
+<div id="others"></div><div class="avatar" id="me" style="left:43%">🧍🏻‍♀️<span class="name">You</span></div>
+<div class="panel"><h1>Our New Year Island ✨</h1><p>A little island, a big love, and a new year together.</p><div id="count">Countdown loading…</div><div id="status">Connecting to island server…</div>
+<div class="controls"><button onclick="move(-1)">⬅ Walk</button><button onclick="move(1)">Walk ➡</button><button onclick="hug()">🤍 Hug</button><button onclick="dance()">💃 Dance</button><button onclick="fireworks()">🎆 Fireworks</button></div></div></div>
+<script src="/socket.io/socket.io.js"></script><script>
+const socket=io();const me=document.getElementById('me'),others=document.getElementById('others');let x=43,otherPlayers={};
+socket.on('connect',()=>{document.getElementById('status').textContent='Connected! Share this website link with your partner 💗';send()});
+socket.on('players:init',list=>{Object.entries(list).forEach(([id,p])=>{if(id!==socket.id)showPlayer(id,p)})});
+socket.on('player:joined',p=>{if(p.id!==socket.id)showPlayer(p.id,p)});
+socket.on('player:update',p=>{if(p.id!==socket.id)showPlayer(p.id,p)});
+socket.on('player:left',id=>{document.getElementById('p'+id)?.remove()});
+function send(){socket.emit('player:update',{x,avatar:'girl',name:'You'})}
+function showPlayer(id,p){let el=document.getElementById('p'+id);if(!el){el=document.createElement('div');el.id='p'+id;el.className='avatar';others.appendChild(el)}el.style.left=p.x+'%';el.innerHTML=(p.avatar==='boy'?'🧍🏻‍♂️':'🧍🏻‍♀️')+'<span class="name">'+safe(p.name)+'</span>'}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function move(d){x=Math.max(8,Math.min(88,x+d*4));me.style.left=x+'%';send();document.getElementById('status').textContent='Walking around our island 🌙'}
+function hug(){x=48;me.style.left=x+'%';send();document.getElementById('status').textContent='Sending a virtual hug 🤍'}
+function dance(){me.animate([{transform:'rotate(0)'},{transform:'rotate(-18deg)'},{transform:'rotate(18deg)'},{transform:'rotate(0)'}],{duration:900,iterations:3});document.getElementById('status').textContent='Dancing together 💞'}
+function fireworks(){document.getElementById('status').textContent='🎆 Happy New Year! Imagine fireworks lighting up the sky!';}
+const target=new Date('2027-01-01T00:00:00+06:00');function tick(){let t=target-Date.now();if(t<=0){document.getElementById('count').textContent='HAPPY NEW YEAR 2027 🎉';return}let d=Math.floor(t/86400000),h=Math.floor(t/3600000)%24,m=Math.floor(t/60000)%60,s=Math.floor(t/1000)%60;document.getElementById('count').textContent=`${d}d ${h}h ${m}m ${s}s`}tick();setInterval(tick,1000);
+</script></body></html>

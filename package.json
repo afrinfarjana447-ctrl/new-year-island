@@ -1,0 +1,8 @@
+{
+  "name": "our-new-year-island-multiplayer",
+  "version": "1.0.0",
+  "description": "A tiny browser multiplayer island prototype",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.21.2", "socket.io": "^4.8.1" }
+}
